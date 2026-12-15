@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-7729
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.householdgoodsrentalops.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-7729")
+  (:iri-base "https://itonami.cloud/ns/household-goods-rental-ops#")
+
+  (class :household-goods-rental-ops/RentalAgreement
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/agreementId)
+    (:required [:household-goods-rental-ops/agreementId :household-goods-rental-ops/renterName :household-goods-rental-ops/goodsDescription :household-goods-rental-ops/monthlyPayment :household-goods-rental-ops/termMonths :household-goods-rental-ops/isRentToOwn :household-goods-rental-ops/signedAt :household-goods-rental-ops/operatorId])
+    (:invariant "Every RentalAgreement must have exactly one associated CostDisclosure before the agreement becomes active.")
+    (:meaning "governor"))
+
+  (class :household-goods-rental-ops/CostDisclosure
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/disclosureId)
+    (:required [:household-goods-rental-ops/disclosureId :household-goods-rental-ops/totalCost :household-goods-rental-ops/lateFeePolicy :household-goods-rental-ops/earlyTerminationPenalty :household-goods-rental-ops/disclosedAt :household-goods-rental-ops/agreementId])
+    (:invariant "Only certified OperatorProfiles may create or modify RentalAgreements; uncertified operators are rejected.")
+    (:meaning "governor"))
+
+  (class :household-goods-rental-ops/DeliveryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/deliveryId)
+    (:required [:household-goods-rental-ops/deliveryId :household-goods-rental-ops/robotId :household-goods-rental-ops/deliveryAddress :household-goods-rental-ops/conditionAtDelivery :household-goods-rental-ops/deliveredAt :household-goods-rental-ops/agreementId])
+    (:invariant "A DeliveryRecord must be linked to a RentalAgreement and must include a valid robotId before dispatch.")
+    (:meaning "coordinator"))
+
+  (class :household-goods-rental-ops/ConditionInspection
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/inspectionId)
+    (:required [:household-goods-rental-ops/inspectionId :household-goods-rental-ops/robotId :household-goods-rental-ops/damageAssessment :household-goods-rental-ops/wearAndTearScore :household-goods-rental-ops/inspectedAt :household-goods-rental-ops/deliveryId])
+    (:invariant "ConditionInspection wearAndTearScore must be between 0.0 and 10.0; values outside this range are rejected.")
+    (:meaning "validator"))
+
+  (class :household-goods-rental-ops/ReconciliationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/reconciliationId)
+    (:required [:household-goods-rental-ops/reconciliationId :household-goods-rental-ops/amountPaid :household-goods-rental-ops/amountOutstanding :household-goods-rental-ops/feesApplied :household-goods-rental-ops/settledAt :household-goods-rental-ops/agreementId])
+    (:invariant "A ReconciliationRecord cannot be settled while amountOutstanding is greater than zero; settlement requires full payment.")
+    (:meaning "guard"))
+
+  (class :household-goods-rental-ops/OperatorProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:household-goods-rental-ops/DomainGovernedArtifact])
+    (:primary-key :household-goods-rental-ops/operatorId)
+    (:required [:household-goods-rental-ops/operatorId :household-goods-rental-ops/operatorName :household-goods-rental-ops/licenseNumber :household-goods-rental-ops/activeAgreements :household-goods-rental-ops/certifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Profile of the qualified operator who manages rental operations and compliance for the rent-to-own company."))
+
+  (relation :household-goods-rental-ops/agreementHasDisclosure
+    (:from :household-goods-rental-ops/RentalAgreement)
+    (:to :household-goods-rental-ops/CostDisclosure)
+    (:foreign-key :household-goods-rental-ops/agreementId))
+
+  (relation :household-goods-rental-ops/agreementHasDelivery
+    (:from :household-goods-rental-ops/RentalAgreement)
+    (:to :household-goods-rental-ops/DeliveryRecord)
+    (:foreign-key :household-goods-rental-ops/agreementId))
+
+  (relation :household-goods-rental-ops/deliveryHasInspection
+    (:from :household-goods-rental-ops/DeliveryRecord)
+    (:to :household-goods-rental-ops/ConditionInspection)
+    (:foreign-key :household-goods-rental-ops/deliveryId))
+
+  (relation :household-goods-rental-ops/agreementHasReconciliation
+    (:from :household-goods-rental-ops/RentalAgreement)
+    (:to :household-goods-rental-ops/ReconciliationRecord)
+    (:foreign-key :household-goods-rental-ops/agreementId))
+
+  (relation :household-goods-rental-ops/operatorManagesAgreement
+    (:from :household-goods-rental-ops/OperatorProfile)
+    (:to :household-goods-rental-ops/RentalAgreement)
+    (:foreign-key :household-goods-rental-ops/operatorId))
+
+  (action :household-goods-rental-ops/create-rental-agreement
+    (:target :household-goods-rental-ops/RentalAgreement)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new rental agreement record for household goods, capturing renter details, payment terms, and rent-to-own status."))
+
+  (action :household-goods-rental-ops/issue-cost-disclosure
+    (:target :household-goods-rental-ops/CostDisclosure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate and issue a total cost of ownership disclosure document linked to a rental agreement."))
+
+  (action :household-goods-rental-ops/dispatch-robotic-delivery
+    (:target :household-goods-rental-ops/DeliveryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatch a robotics unit to deliver household goods and record the delivery outcome."))
+
+  (action :household-goods-rental-ops/perform-condition-inspection
+    (:target :household-goods-rental-ops/ConditionInspection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a robotics-assisted condition inspection on household goods and record findings."))
+
+  (action :household-goods-rental-ops/settle-reconciliation
+    (:target :household-goods-rental-ops/ReconciliationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Settle a financial reconciliation record by confirming payments, fees, and outstanding balances."))
+
+  (action :household-goods-rental-ops/certify-operator
+    (:target :household-goods-rental-ops/OperatorProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Certify a qualified operator to manage rental operations and compliance for the rent-to-own company."))
+
+)
