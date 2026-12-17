@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CostDisclosure } from './CostDisclosure.js';
-import type { DeliveryRecord } from './DeliveryRecord.js';
-import type { ReconciliationRecord } from './ReconciliationRecord.js';
-import type { OperatorProfile } from './OperatorProfile.js';
+import type { Isic7729SchemeEntry } from './Isic7729SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RentalAgreement {
+export namespace Isic7729Receipt {
   export type PropertyKeys =
-    | 'agreementId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
-    | 'goodsDescription'
     | 'governanceStatus'
-    | 'isRentToOwn'
-    | 'monthlyPayment'
-    | 'operatorId'
-    | 'renterName'
-    | 'signedAt'
-    | 'termMonths'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly deliveries: DeliveryRecord.ObjectSet;
-    readonly disclosures: CostDisclosure.ObjectSet;
-    readonly operator: $SingleLinkAccessor<OperatorProfile>;
-    readonly reconciliations: ReconciliationRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isic7729SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AgreementId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly agreementId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,51 +64,45 @@ export namespace RentalAgreement {
     /**
      *   property status: active
      *
-     *   display name: 'GoodsDescription'
-     */
-    readonly goodsDescription: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsRentToOwn'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRentToOwn: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MonthlyPayment'
+     *   display name: 'ReceiptId'
      */
-    readonly monthlyPayment: $PropType['double'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'OperatorId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly operatorId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenterName'
+     *   display name: 'RootCid'
      */
-    readonly renterName: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignedAt'
+     *   display name: 'SchemeEntryId'
      */
-    readonly signedAt: $PropType['timestamp'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TermMonths'
+     *   display name: 'StorageBackend'
      */
-    readonly termMonths: $PropType['integer'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -127,38 +115,44 @@ export namespace RentalAgreement {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RentalAgreement, RentalAgreement.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic7729Receipt, Isic7729Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RentalAgreement.Props = keyof RentalAgreement.Props,
-  > = $Osdk.Instance<RentalAgreement, OPTIONS, K>;
+    K extends keyof Isic7729Receipt.Props = keyof Isic7729Receipt.Props,
+  > = $Osdk.Instance<Isic7729Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RentalAgreement.Props = keyof RentalAgreement.Props,
+    K extends keyof Isic7729Receipt.Props = keyof Isic7729Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RentalAgreement extends $ObjectTypeDefinition {
+export interface Isic7729Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RentalAgreement';
-  primaryKeyApiName: 'agreementId';
+  apiName: 'Isic7729Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RentalAgreement.ObjectSet;
-    props: RentalAgreement.Props;
-    linksType: RentalAgreement.Links;
-    strictProps: RentalAgreement.StrictProps;
-    requiredProps: 'agreementId';
-    apiName: 'RentalAgreement';
-    description: 'A rent-to-own or lease agreement for household goods between the rental operator and the renter.';
-    displayName: 'Rental Agreement';
+    objectSet: Isic7729Receipt.ObjectSet;
+    props: Isic7729Receipt.Props;
+    linksType: Isic7729Receipt.Links;
+    strictProps: Isic7729Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic7729Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-7729.';
+    displayName: 'ISIC-7729 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -166,27 +160,24 @@ export interface RentalAgreement extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deliveries: $ObjectMetadata.Link<DeliveryRecord, true>;
-      disclosures: $ObjectMetadata.Link<CostDisclosure, true>;
-      operator: $ObjectMetadata.Link<OperatorProfile, false>;
-      reconciliations: $ObjectMetadata.Link<ReconciliationRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<Isic7729SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'agreementId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AgreementId'
+       *   display name: 'CanonicalTargetId'
        */
-      agreementId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,51 +199,45 @@ export interface RentalAgreement extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GoodsDescription'
-       */
-      goodsDescription: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsRentToOwn'
+       *   display name: 'OntologyVerificationState'
        */
-      isRentToOwn: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MonthlyPayment'
+       *   display name: 'ReceiptId'
        */
-      monthlyPayment: $PropertyDef<'double', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OperatorId'
+       *   display name: 'RepositoryAnchorId'
        */
-      operatorId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenterName'
+       *   display name: 'RootCid'
        */
-      renterName: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignedAt'
+       *   display name: 'SchemeEntryId'
        */
-      signedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TermMonths'
+       *   display name: 'StorageBackend'
        */
-      termMonths: $PropertyDef<'integer', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,22 +250,28 @@ export interface RentalAgreement extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RentalAgreement';
+    rid: 'ri.Isic7729Receipt';
     status: 'ACTIVE';
-    titleProperty: 'agreementId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RentalAgreement = {
+export const Isic7729Receipt = {
   type: 'object',
-  apiName: 'RentalAgreement',
+  apiName: 'Isic7729Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'agreementId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RentalAgreement',
+    rid: 'ri.Isic7729Receipt',
   },
-} satisfies RentalAgreement & { internalDoNotUseMetadata: { rid: string } } as RentalAgreement;
+} satisfies Isic7729Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic7729Receipt;
